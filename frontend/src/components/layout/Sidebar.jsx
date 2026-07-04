@@ -3,6 +3,7 @@ import { HiX } from "react-icons/hi";
 function Sidebar({
   sidebarOpen,
   setSidebarOpen,
+  onUpload
 }) {
   return (
     <aside
@@ -51,6 +52,7 @@ function Sidebar({
 
       {/* Upload Button */}
       <button
+       onClick={onUpload}
         className="
           w-full
           bg-indigo-600
@@ -60,9 +62,7 @@ function Sidebar({
           rounded-xl
           text-white
           font-medium
-          mb-6
-        "
-      >
+          mb-6">
         + Upload
       </button>
 

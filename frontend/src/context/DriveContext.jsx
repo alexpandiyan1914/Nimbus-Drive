@@ -1,22 +1,43 @@
-import { createContext, useContext, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+} from "react";
 
 const DriveContext = createContext();
 
-export function DriveProvider({ children }) {
-  const [currentFolderId, setCurrentFolderId] =
-    useState(null);
+export function DriveProvider({
+  children,
+}) {
+  const [
+    currentFolderId,
+    setCurrentFolderId,
+  ] = useState(null);
 
-  const [refreshTrigger, setRefreshTrigger] =
-    useState(0);
+  const [
+    refreshTrigger,
+    setRefreshTrigger,
+  ] = useState(0);
 
-  const [searchKeyword, setSearchKeyword] =
-    useState("");
+  const [
+    searchKeyword,
+    setSearchKeyword,
+  ] = useState("");
 
-  const [searchResults, setSearchResults] =
-    useState([]);
+  const [
+    searchResults,
+    setSearchResults,
+  ] = useState([]);
+
+  const [
+    uploadCallback,
+    setUploadCallback,
+  ] = useState(null);
 
   const refreshFiles = () => {
-    setRefreshTrigger((prev) => prev + 1);
+    setRefreshTrigger(
+      (prev) => prev + 1
+    );
   };
 
   return (
@@ -30,6 +51,8 @@ export function DriveProvider({ children }) {
         setSearchKeyword,
         searchResults,
         setSearchResults,
+        uploadCallback,
+        setUploadCallback,
       }}
     >
       {children}

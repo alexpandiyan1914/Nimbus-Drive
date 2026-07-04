@@ -2,9 +2,12 @@ import { useState } from "react";
 import Navbar from "../components/layout/Navbar";
 import Sidebar from "../components/layout/Sidebar";
 import { Outlet } from "react-router-dom";
+import { useDrive } from "../context/DriveContext";
 
 function MainLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const { uploadCallback } = useDrive();
 
   return (
     <div className="h-screen bg-slate-950 text-white">
@@ -16,6 +19,7 @@ function MainLayout() {
         <Sidebar
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
+           onUpload={uploadCallback}
         />
 
         <main className="

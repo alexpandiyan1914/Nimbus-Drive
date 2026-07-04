@@ -1,4 +1,9 @@
-import { useState } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+} from "react";
+
 import Breadcrumbs from "../components/common/Breadcrumbs";
 import Toolbar from "../components/common/Toolbar";
 import FileTable from "../components/file/FileTable";
@@ -6,13 +11,17 @@ import FileRow from "../components/file/FileRow";
 import FolderRow from "../components/folder/FolderRow";
 import useFiles from "../hooks/useFiles";
 import CreateFolderModal from "../components/folder/CreateFolderModal";
-import { createFolder } from "../api/fileApi";
-import { useDrive } from "../context/DriveContext";
-import { deleteFile } from "../api/fileApi";
-import { searchFiles } from "../api/fileApi";
-import { getPreviewUrl } from "../api/fileApi";
 import PreviewModal from "../components/file/previewModal";
-import { getDownloadUrl } from "../api/fileApi";
+
+import {
+  createFolder,
+  deleteFile,
+  getDownloadUrl,
+  getPreviewUrl,
+  uploadFile,
+} from "../api/fileApi";
+
+import { useDrive } from "../context/DriveContext";
 
 function DrivePage() {
   const {
@@ -20,7 +29,8 @@ function DrivePage() {
     setCurrentFolderId,
     refreshTrigger,
     searchKeyword,
-    searchResults
+    searchResults,
+    setUploadCallback,
   } = useDrive();
 
   const {
@@ -32,15 +42,24 @@ function DrivePage() {
     refreshTrigger
   );
 
-  const displayFiles = searchKeyword.trim() ? searchResults : files;
+  const displayFiles =
+    searchKeyword.trim()
+      ? searchResults
+      : files;
 
-  const [breadcrumbs, setBreadcrumbs] = useState([]);
+  const [breadcrumbs, setBreadcrumbs] =
+    useState([]);
 
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] =
+    useState(false);
 
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] =
+    useState(false);
 
-  const [previewFile, setPreviewFile] = useState(null);
+  const [previewFile, setPreviewFile] =
+    useState(null);
+
+  const fileInputRef = useRef(null);
 
   const handleNavigate = (folderId) => {
     setCurrentFolderId(folderId);
@@ -69,7 +88,6 @@ function DrivePage() {
         });
 
         setShowModal(false);
-
         fetchFiles();
       } catch (error) {
         console.error(error);
@@ -87,7 +105,6 @@ function DrivePage() {
 
       try {
         await deleteFile(id);
-
         fetchFiles();
       } catch (error) {
         console.error(error);
@@ -102,7 +119,6 @@ function DrivePage() {
       .pop()
       .toLowerCase();
 
-    // Images
     if (
       [
         "png",
@@ -120,12 +136,12 @@ function DrivePage() {
             src={url}
             alt={item.name}
             className="
-            max-h-full
-            max-w-full
-            object-contain
-            rounded-lg
-            shadow-2xl
-          "
+              max-h-full
+              max-w-full
+              object-contain
+              rounded-lg
+              shadow-2xl
+            "
           />
         ),
       });
@@ -134,7 +150,6 @@ function DrivePage() {
       return;
     }
 
-    // PDF
     if (extension === "pdf") {
       setPreviewFile({
         name: item.name,
@@ -143,11 +158,11 @@ function DrivePage() {
             src={url}
             title={item.name}
             className="
-            w-full
-            h-full
-            rounded-lg
-            bg-white
-          "
+              w-full
+              h-full
+              rounded-lg
+              bg-white
+            "
           />
         ),
       });
@@ -167,6 +182,41 @@ function DrivePage() {
       "_blank"
     );
   };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange =
+    async (e) => {
+      const file =
+        e.target.files[0];
+
+      if (!file) return;
+
+      try {
+        await uploadFile(
+          file,
+          currentFolderId
+        );
+
+        fetchFiles();
+      } catch (error) {
+        console.error(error);
+      }
+
+      e.target.value = "";
+    };
+
+  useEffect(() => {
+    setUploadCallback(
+      () => handleUploadClick
+    );
+
+    return () => {
+      setUploadCallback(null);
+    };
+  }, [setUploadCallback]);
 
   return (
     <>
@@ -196,7 +246,6 @@ function DrivePage() {
           </p>
         )}
 
-
       {loading ? (
         <p className="text-slate-400">
           Loading...
@@ -211,15 +260,19 @@ function DrivePage() {
                   name={item.name}
                   modified="-"
                   onClick={() => {
-                    setCurrentFolderId(item.id);
+                    setCurrentFolderId(
+                      item.id
+                    );
 
-                    setBreadcrumbs((prev) => [
-                      ...prev,
-                      {
-                        id: item.id,
-                        name: item.name,
-                      },
-                    ]);
+                    setBreadcrumbs(
+                      (prev) => [
+                        ...prev,
+                        {
+                          id: item.id,
+                          name: item.name,
+                        },
+                      ]
+                    );
                   }}
                   onDelete={() =>
                     handleDelete(
@@ -261,25 +314,32 @@ function DrivePage() {
           setShowModal(true)
         }
         className="
-  md:hidden
-  fixed
-  bottom-6
-  right-6
-  w-14
-  h-14
-  rounded-full
-  bg-indigo-600
-  text-3xl
-  shadow-xl
-  z-20
-  flex
-  items-center
-  justify-center
-  hover:bg-indigo-700
-  "
+          md:hidden
+          fixed
+          bottom-6
+          right-6
+          w-14
+          h-14
+          rounded-full
+          bg-indigo-600
+          text-3xl
+          shadow-xl
+          z-20
+          flex
+          items-center
+          justify-center
+          hover:bg-indigo-700
+        "
       >
         +
       </button>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        hidden
+        onChange={handleFileChange}
+      />
 
       <PreviewModal
         open={previewOpen}
